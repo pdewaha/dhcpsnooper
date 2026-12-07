@@ -1,0 +1,89 @@
+DHCPSNOOPER 1.0
+
+
+(A detailed manual in german is in the manual_ger folder)
+
+What is dhcpsnooper?
+
+Dhcpsnooper is practically a dhcp relayer with some extensions.
+It catches dhcp packets from client side and forwards them to
+the dhcpd like a regular dhcp relayer does.
+The difference here, dhcpsnooper manipulates the packet in
+a way ISC DHCP knows where the packets came from.
+With this extended information, you can assign IP addresses to
+physical plug sockets.
+
+More details:
+Dhcpsnooper catches a packet from client side, it begins scanning
+where the packet came from. It polls the switches on the network
+to find out where the packet has been feed in. After locating the
+edge-switch with its port, it generates an Options 82 block and puts
+it in the dhcp packet. ISC DHCP has the ability to evaluate this
+option 82 field. With some tricks in the ISC DHCP configuration file,
+you can map the source of the packet to an ip address.
+With this method you can map IP Addresses to ports on switches, thus
+map IP addresses to the physical plug sockets of the users.
+
+To make things more easy, dhcpsnooper generates the ISC DHCPD configuration 
+file for you.
+
+
+INSTALLATION:
+
+./make
+
+That's it, dhcpsnooper has no special dependencies during compile time.
+During runtime, dhcpsnooper needs the NET:SNMP tools installed.
+
+For Debian users: aptitude install snmp 
+
+
+You need to inspect 3 configuration files:
+
+> base.conf
+ 
+Here you need to specify on what interface dhcpsnooper should listen on,
+where the dhcpserver is located etc. 
+
+> topology.conf
+
+It is necessary for dhcpsnooper to know your network topology, without
+it would not be possible to poll the switches thus not be able to track
+the packets down to their source.
+
+> ipscheme.conf
+
+This file contains the mapping of the ip addresses. Here you specify
+what ip address is bind to which port on which switch.
+
+
+These 3 files contain further comments, which may help you configuring
+dhcpsnooper.
+
+There is a fourth file, dhcpd.conf, this is just a minimalistic configuration
+file of the ISC DHCPd, so adjust it to your needs, then transfer it to you
+dhcpd server. 
+
+Notice, that dhcpsnooper generates a fifth file, which is a part of the 
+configuration of the DHCPd. That file is generated everytime dhcpsnooper 
+is being executed. It contains a part of the logic of dhcpsnooper.
+You need to transfer this file to you dhcpserver too.
+This generated file is linked to the dhcpd.conf file with the "include statement". 
+This way you can customize the dhcpd.conf file and simply link the "dhcpsnoooper logic" 
+into you dhcpd.conf.
+
+
+Try dhcpsnooper -h for some useful parameters, which may help you to try or
+debug you configuration.
+
+
+
+TODOS:
+	Well for me it worked quite well, but testing in bigger networks
+	would be useful. The parser of the configuration files is not really
+	solid ;). So contributions would be nice.
+
+	A manual in english wouldn't be bad, actually there is just one pdf
+	manual in german. A translation would be welcome :)
+
+Further questions or suggestions to patric@tauworks.org

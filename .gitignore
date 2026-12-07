@@ -1,0 +1,12 @@
+# Build outputs
+*.o
+*.bak
+*~
+dhcpsnooper
+
+# Generated runtime config
+include4dhcpd.conf
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
